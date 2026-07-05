@@ -28,10 +28,12 @@ jobs:
           cache: "npm"
 
       - name: 의존성 설치
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: 빌드
         run: npm run build
+        env:
+          GITHUB_PAGES: "true"
 
       - name: Pages 설정
         uses: actions/configure-pages@v4
