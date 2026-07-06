@@ -5,13 +5,27 @@ import TodoItem from './TodoItem';
 import { ClipboardList } from 'lucide-react';
 
 export default function TodoList() {
-  const getFilteredTodos = useTodoStore((state) => state.getFilteredTodos);
-  const searchQuery = useTodoStore((state) => state.searchQuery);
+  const todos = useTodoStore((state) => state.todos);
   const filter = useTodoStore((state) => state.filter);
+  const priorityFilter = useTodoStore((state) => state.priorityFilter);
+  const categoryFilter = useTodoStore((state) => state.categoryFilter);
+  const searchQuery = useTodoStore((state) => state.searchQuery);
 
-  const todos = getFilteredTodos();
+  const filteredTodos = todos.filter((todo) => {
+    if (filter === 'active' && todo.completed) return false;
+    if (filter === 'completed' && !todo.completed) return false;
+    if (priorityFilter !== 'all' && todo.priority !== priorityFilter) return false;
+    if (categoryFilter !== 'all' && todo.category !== categoryFilter) return false;
+    if (
+      searchQuery &&
+      !todo.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      !todo.description?.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+      return false;
+    return true;
+  });
 
-  if (todos.length === 0) {
+  if (filteredTodos.length === 0) {
     const getMessage = () => {
       if (searchQuery) return `"${searchQuery}" 검색 결과가 없습니다`;
       if (filter === 'completed') return '완료된 할 일이 없습니다';
@@ -29,11 +43,11 @@ export default function TodoList() {
 
   return (
     <div className="space-y-2">
-      {todos.map((todo) => (
+      {filteredTodos.map((todo) => (
         <TodoItem key={todo.id} todo={todo} />
       ))}
       <p className="text-xs text-center text-gray-300 pt-2">
-        총 {todos.length}개의 항목
+        총 {filteredTodos.length}개의 항목
       </p>
     </div>
   );

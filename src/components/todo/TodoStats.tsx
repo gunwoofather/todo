@@ -4,8 +4,10 @@ import { useTodoStore } from '@/store/todoStore';
 import { CheckCircle2, Circle, ListTodo } from 'lucide-react';
 
 export default function TodoStats() {
-  const getStats = useTodoStore((state) => state.getStats);
-  const { total, completed, active } = getStats();
+  const todos = useTodoStore((state) => state.todos);
+  const total = todos.length;
+  const completed = todos.filter((todo) => todo.completed).length;
+  const active = total - completed;
 
   const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
 

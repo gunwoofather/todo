@@ -24,10 +24,10 @@ export default function TodoFilter() {
   const setPriorityFilter = useTodoStore((state) => state.setPriorityFilter);
   const categoryFilter = useTodoStore((state) => state.categoryFilter);
   const setCategoryFilter = useTodoStore((state) => state.setCategoryFilter);
-  const getCategories = useTodoStore((state) => state.getCategories);
+  const todos = useTodoStore((state) => state.todos);
   const clearCompleted = useTodoStore((state) => state.clearCompleted);
 
-  const categories = getCategories();
+  const categories = Array.from(new Set(todos.map((todo) => todo.category))).filter(Boolean);
 
   return (
     <div className="space-y-3 mb-6">
